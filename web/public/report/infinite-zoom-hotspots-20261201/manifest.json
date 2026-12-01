@@ -1,0 +1,65 @@
+{
+  "id": "infinite-zoom-hotspots-20261201",
+  "entry": "report.html",
+  "basePath": "/cpu/report/infinite-zoom-hotspots-20261201/",
+  "preparedAt": "2026-12-01",
+  "fileCount": 11,
+  "totalBytes": 3026482,
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 588,
+      "sha256": "6f21dbd1a63bcd6cbb0e9333cb3bf2c276bdddaea38ac6a9149523e7464e0226"
+    },
+    {
+      "file": "report.html",
+      "bytes": 19145,
+      "sha256": "ef4782506799ccc3cbf84dc0ff952c0d32dfae55e78852a3094fa1091e525b34"
+    },
+    {
+      "file": "assets/buddha-loading.png",
+      "bytes": 260178,
+      "sha256": "9032f065cdce54d449da04ff809487e3cfbd1198de1e687c9cd915a913adbf99"
+    },
+    {
+      "file": "assets/city-wall.png",
+      "bytes": 255385,
+      "sha256": "adc2457265f41c9e9f76b6c97ab26c556076e1805c99628c15f2f12cdbc04084"
+    },
+    {
+      "file": "assets/gpu-render.png",
+      "bytes": 382676,
+      "sha256": "8c2cd88e47558b591b61d430959eb2b7b36a138716e2360d4b08dc736464834d"
+    },
+    {
+      "file": "assets/gpu-weather.png",
+      "bytes": 327130,
+      "sha256": "ac2a63cdc834b51f55c8457b2e3fa84196ac6977d627ab6b2737dc4dcbde990b"
+    },
+    {
+      "file": "assets/icon-meshui.png",
+      "bytes": 372030,
+      "sha256": "fe41a2ec2d0ddee46feed2d50a6c0858a211fb74bfff4c466927be73e4df50de"
+    },
+    {
+      "file": "assets/nameplate-meshui.png",
+      "bytes": 489460,
+      "sha256": "7ebdabdf21796b93801bade323bcedfe50057b997be17e82a942d3f14828e239"
+    },
+    {
+      "file": "assets/refresh-tile.png",
+      "bytes": 267823,
+      "sha256": "9d253bb4af1af2b8c471c5ac99d85cd03e11a631cf60f31b7230e33fff42d9fa"
+    },
+    {
+      "file": "assets/rope-line.png",
+      "bytes": 398862,
+      "sha256": "e2f7a6aca86878d4f34794516a92f20e9148a6eb30b215b65b8b8a7dbd4c85c0"
+    },
+    {
+      "file": "assets/view-tree.png",
+      "bytes": 253205,
+      "sha256": "56d132eb53402a864a415f41c3d0f98d036d2f1c3beb2fd87a4122f0ad3782e4"
+    }
+  ]
+}

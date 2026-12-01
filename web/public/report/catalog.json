@@ -1,5 +1,20 @@
 [
   {
+    "id": "infinite-zoom-hotspots-20261201",
+    "title": "无极缩放性能热点",
+    "collectedAt": "2026-11-27",
+    "timeLabel": "主要录制日期",
+    "updatedAt": "2026-12-01",
+    "model": "Android · Xiaomi MIX Fold 4",
+    "version": "多份采样，版本未统一记录",
+    "quality": "无极缩放及相关滑图样本",
+    "href": "/cpu/report/infinite-zoom-hotspots-20261201/report.html",
+    "summary": "八个热点直接从无极缩放分出，图标 MeshUI 与名牌 MeshUI 各自独立，附九张 Unity Profiler Timeline。",
+    "sources": [
+      "Unity Profiler"
+    ]
+  },
+  {
     "id": "map-entity-lifecycle-20261125",
     "title": "大地图重要度任务调度分析",
     "collectedAt": "2026-11-24 11:28–14:20",

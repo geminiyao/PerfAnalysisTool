@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无极缩放性能热点</title>
+<style>html{color-scheme:light dark;background:light-dark(#f7f9fc,#101722)}body{margin:0}</style></head><body><article id="zoom-hotspots-20261201">
+  <header class="zoom-heading">
+    <div><h1>无极缩放性能热点</h1><p>Xiaomi MIX Fold 4 <span aria-hidden="true">·</span> Unity Profiler</p></div>
+    <a class="zoom-back" href="../../performance-reports">返回性能报告</a>
+  </header>
+
+  <div class="zoom-map" role="group" aria-label="无极缩放的八个性能热点">
+    <svg class="zoom-lines" aria-hidden="true"><path data-link="wall"/><path data-link="rope"/><path data-link="mesh"/><path data-link="view"/><path data-link="nameplate"/><path data-link="tile"/><path data-link="shader"/><path data-link="load"/></svg>
+    <div class="zoom-root">无极缩放</div>
+    <ul class="zoom-branches zoom-left">
+      <li><button class="zoom-node cursor-interaction" type="button" data-hotspot="wall" aria-pressed="false"><span class="zoom-name">MingChengCityWall</span><span class="zoom-number">4.24 <small>ms</small></span></button></li>
+      <li><button class="zoom-node cursor-interaction" type="button" data-hotspot="rope" aria-pressed="false"><span class="zoom-name">RopeLine</span><span class="zoom-number">4.31 <small>ms</small></span></button></li>
+      <li><button class="zoom-node cursor-interaction" type="button" data-hotspot="mesh" aria-pressed="true"><span class="zoom-name">图标 MeshUI</span><span class="zoom-number">15.83 <small>ms</small></span></button></li>
+      <li><button class="zoom-node cursor-interaction" type="button" data-hotspot="view" aria-pressed="false"><span class="zoom-name">ViewTree</span><span class="zoom-number">4.60 <small>ms</small></span></button></li>
+    </ul>
+    <ul class="zoom-branches zoom-right">
+      <li><button class="zoom-node cursor-interaction" type="button" data-hotspot="nameplate" aria-pressed="false"><span class="zoom-name">名牌 MeshUI</span><span class="zoom-number">2.06 <small>ms</small></span></button></li>
+      <li><button class="zoom-node cursor-interaction" type="button" data-hotspot="tile" aria-pressed="false"><span class="zoom-name">RefreshTile</span><span class="zoom-number">5.16 <small>ms</small></span></button></li>
+      <li><button class="zoom-node cursor-interaction" type="button" data-hotspot="shader" aria-pressed="false"><span class="zoom-name">CreateGPUProgram</span><span class="zoom-number">182.56 <small>ms</small></span></button></li>
+      <li><button class="zoom-node cursor-interaction" type="button" data-hotspot="load" aria-pressed="false"><span class="zoom-name">大佛加载</span><span class="zoom-number">32.21 <small>ms</small></span></button></li>
+    </ul>
+  </div>
+
+  <section class="zoom-evidence" aria-label="选中热点的 Profiler Timeline" aria-live="polite"></section>
+  <p class="zoom-note">数值来自各自的代表帧与 marker，涉及单次耗时和帧内累计。</p>
+
+  <template data-panel="wall">
+    <h2>MingChengCityWall</h2>
+    <p><strong>4.24 ms</strong> 单墙 <code>ShowViewGo</code>。旧版第二次 <code>ShowDoorGo</code> 占 1.43 ms，包含城门复位、浮字偏移和 LOD 刷新。</p>
+    <figure><div class="zoom-picture"><a href="assets/city-wall.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/city-wall.png" alt="城墙 ShowViewGo，在线 F1669" width="2819" height="813"></a></div><figcaption>在线 F1669 / 重载 F102 · 主线程</figcaption></figure>
+  </template>
+  <template data-panel="rope">
+    <h2>RopeLine</h2>
+    <p><strong>4.31 ms</strong> 是同帧两次 <code>CheckShowRopeLine</code> 的合计，其中动态取挂点的 <code>GetOrAddComponent</code> 占 2.86 ms。</p>
+    <figure><div class="zoom-picture"><a href="assets/rope-line.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/rope-line.png" alt="RopeLine 两次建线，重载 F188" width="2795" height="1583"></a></div><figcaption>重载 F188 / marker :187 · 主线程</figcaption></figure>
+  </template>
+  <template data-panel="mesh">
+    <h2>图标 MeshUI</h2>
+    <p><code>Core.LateUpdate → CS:AOE.MeshUIManager</code> 单次 <strong>15.83 ms</strong>，同帧 5 次合计 15.86 ms。</p>
+    <figure><div class="zoom-picture"><a href="assets/icon-meshui.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/icon-meshui.png" alt="图标 MeshUI，F150，MeshUIManager 单次 15.83 ms" width="2192" height="1236"></a></div><figcaption>F150 / marker :149 · 主线程 · CPU 帧耗时 41.82 ms</figcaption></figure>
+  </template>
+  <template data-panel="nameplate">
+    <h2>名牌 MeshUI</h2>
+    <p><code>NewMeshUIBottomCtrl</code> 三次合计 <strong>2.06 ms</strong>。选中的单次是 1.20 ms，其中 <code>C#CreateLayout</code> 约 1.12 ms。</p>
+    <figure><div class="zoom-picture"><a href="assets/nameplate-meshui.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/nameplate-meshui.png" alt="名牌 MeshUI，F66，NewMeshUIBottomCtrl 三次合计 2.06 ms" width="2203" height="1280"></a></div><figcaption>F66 / marker :65 · 主线程 · 名牌注册和布局创建</figcaption></figure>
+  </template>
+  <template data-panel="view">
+    <h2>ViewTree</h2>
+    <p><code>OutsideViewTreeMgr → ViewTreeMgr.Tick.Total</code> 单次 <strong>4.60 ms</strong>，截图中两次合计 5.24 ms。</p>
+    <figure><div class="zoom-picture"><a href="assets/view-tree.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/view-tree.png" alt="ViewTree，F797，单次 4.60 ms" width="2324" height="1146"></a></div><figcaption>在线 F797 / marker :796 · 主线程</figcaption></figure>
+  </template>
+  <template data-panel="tile">
+    <h2>RefreshTile</h2>
+    <p><code>WorldTileStreaming.LateUpdate → [WTS] Refresh → Refresh.RefreshTiles</code> 单次 <strong>5.16 ms</strong>。</p>
+    <figure><div class="zoom-picture"><a href="assets/refresh-tile.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/refresh-tile.png" alt="Refresh.RefreshTiles，F288" width="2326" height="1208"></a></div><figcaption>F288 / marker :287 · 主线程</figcaption></figure>
+  </template>
+  <template data-panel="shader">
+    <h2>CreateGPUProgram</h2>
+    <div class="zoom-switch" role="group" aria-label="CreateGPUProgram 的两张 Timeline">
+      <button class="zoom-choice cursor-interaction" type="button" data-detail="render" aria-pressed="true">渲染侧尖峰</button>
+      <button class="zoom-choice cursor-interaction" type="button" data-detail="weather" aria-pressed="false">主线程 Weather_Blend</button>
+    </div>
+    <div data-sample="render">
+      <p><code>OpaquePass → RenderLoop.Draw → CreateGpuProgram</code> 的渲染侧样本为 <strong>182.56 ms</strong>。主线程同时出现长时间 <code>WaitForPresent</code>。</p>
+      <figure><div class="zoom-picture"><a href="assets/gpu-render.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/gpu-render.png" alt="渲染侧 CreateGpuProgram，UI F564" width="2791" height="1308"></a></div><figcaption>选中 UI F564 · 渲染侧 :562 / :563 · 各线程独立计时</figcaption></figure>
+    </div>
+    <div data-sample="weather" hidden>
+      <p><code>ApplyWeatherConfig → Graphics.Blit → Shader.CreateGPUProgram</code> 单次 <strong>5.47 ms</strong>，同帧两次合计 5.69 ms。Shader 为 <code>Hidden/AOE/Weather_Blend</code>。</p>
+      <figure><div class="zoom-picture"><a href="assets/gpu-weather.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/gpu-weather.png" alt="主线程 Weather_Blend，F175" width="2334" height="1394"></a></div><figcaption>F175 / marker :174 · 主线程</figcaption></figure>
+    </div>
+  </template>
+  <template data-panel="load">
+    <h2>大佛加载</h2>
+    <p>帧尾 <code>LoaderManagerTickLoadOnFrameEnd</code> 占 <strong>32.21 ms</strong>，其中 53 个佛窟区域 ECS <code>EntityLoader</code> 合计 30.73 ms。</p>
+    <figure><div class="zoom-picture"><a href="assets/buddha-loading.png" target="_blank" rel="noopener" title="打开原尺寸 Timeline"><img src="assets/buddha-loading.png" alt="佛窟帧尾集中加载，F299" width="2320" height="1140"></a></div><figcaption>F299 / marker :298 · 主线程帧尾</figcaption></figure>
+  </template>
+
+</article>
+
+<style>
+  #zoom-hotspots-20261201 {
+    color-scheme:light dark;
+    --z-bg:light-dark(#f4f8fd,#151d2a);
+    --z-card:light-dark(#fff,#1b2637);
+    --z-text:light-dark(#14243a,#e7eefc);
+    --z-muted:light-dark(#566a81,#a9bbd0);
+    --z-line:light-dark(#bbcbe0,#44566f);
+    --z-key:light-dark(#1c60c7,#8bb9ff);
+    --z-active:light-dark(#eaf3ff,#21395a);
+    --z-root:light-dark(#193657,#294b75);
+    --z-edge:light-dark(#dbe5f1,#39495d);
+    font-family:system-ui,"Microsoft YaHei",sans-serif;
+    color:var(--z-text);
+    max-width:72rem;
+    margin-inline:auto;
+    padding:clamp(12px,3vw,36px);
+    box-sizing:border-box;
+    line-height:1.55;
+  }
+  #zoom-hotspots-20261201 *, #zoom-hotspots-20261201 *::before, #zoom-hotspots-20261201 *::after { box-sizing:border-box; }
+  #zoom-hotspots-20261201 [hidden] { display:none !important; }
+  #zoom-hotspots-20261201 h1,#zoom-hotspots-20261201 h2,#zoom-hotspots-20261201 p,#zoom-hotspots-20261201 ul,#zoom-hotspots-20261201 figure { margin:0; }
+  #zoom-hotspots-20261201 .zoom-heading { display:flex;align-items:flex-end;justify-content:space-between;gap:8px 18px;flex-wrap:wrap;margin-bottom:18px; }
+  #zoom-hotspots-20261201 h1 { font-size:clamp(24px,4vw,38px);font-weight:680;line-height:1.2;letter-spacing:.015em; }
+  #zoom-hotspots-20261201 h2 { font-size:clamp(18px,2.4vw,25px);font-weight:650;line-height:1.22; }
+  #zoom-hotspots-20261201 .zoom-heading p { margin-top:6px;color:var(--z-muted);font-size:13px; }
+  #zoom-hotspots-20261201 a { color:var(--z-key);text-underline-offset:3px; }
+  #zoom-hotspots-20261201 .zoom-back { font-size:13px; }
+  #zoom-hotspots-20261201 .zoom-map {
+    position:relative;
+    isolation:isolate;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(110px,.76fr) minmax(0,1fr);
+    align-items:center;
+    gap:clamp(22px,5.5vw,72px);
+    padding:clamp(16px,3vw,32px);
+    margin-bottom:18px;
+    border:1px solid var(--z-edge);
+    border-radius:20px;
+    background:radial-gradient(circle,var(--z-edge) 1px,transparent 1px) 0 0 / 18px 18px,var(--z-bg);
+  }
+  #zoom-hotspots-20261201 .zoom-lines { position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none; }
+  #zoom-hotspots-20261201 .zoom-lines path { fill:none;stroke:var(--z-line);stroke-width:1.7px;stroke-linecap:round; }
+  #zoom-hotspots-20261201 .zoom-lines path[data-selected] { stroke:var(--z-key);stroke-width:2.6px; }
+  #zoom-hotspots-20261201 .zoom-root {
+    grid-area:1 / 2;
+    padding:13px 10px;
+    border-radius:13px;
+    color:#f5f9ff;
+    background:var(--z-root);
+    text-align:center;
+    white-space:nowrap;
+    font-weight:650;
+    font-size:clamp(16px,2.7vw,24px);
+    box-shadow:0 6px 18px color-mix(in srgb,var(--z-root) 23%,transparent);
+  }
+  #zoom-hotspots-20261201 .zoom-branches { display:grid;gap:10px;padding:0;list-style:none;min-width:0; }
+  #zoom-hotspots-20261201 .zoom-left { grid-area:1 / 1; }
+  #zoom-hotspots-20261201 .zoom-right { grid-area:1 / 3; }
+  #zoom-hotspots-20261201 button { font:inherit; }
+  #zoom-hotspots-20261201 .zoom-node {
+    width:100%;min-height:53px;display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;
+    text-align:left;padding:8px 12px;border:1px solid var(--z-edge);border-radius:11px;
+    background:var(--z-card);color:var(--z-text);box-shadow:0 3px 8px color-mix(in srgb,var(--z-root) 5%,transparent);
+  }
+  #zoom-hotspots-20261201 .zoom-node:hover,#zoom-hotspots-20261201 .zoom-choice:hover { border-color:var(--z-key); }
+  #zoom-hotspots-20261201 button[aria-pressed="true"] { background:var(--z-active);border-color:var(--z-key); }
+  #zoom-hotspots-20261201 .zoom-name { font-weight:630;font-size:14px;overflow-wrap:anywhere; }
+  #zoom-hotspots-20261201 .zoom-number { color:var(--z-key);font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap; }
+  #zoom-hotspots-20261201 .zoom-number small { font-size:11px;font-weight:500; }
+  #zoom-hotspots-20261201 .zoom-evidence { background:var(--z-card);border:1px solid var(--z-edge);border-radius:17px;padding:clamp(12px,2.2vw,24px); }
+  #zoom-hotspots-20261201 .zoom-evidence p { margin:8px 0 12px;overflow-wrap:anywhere; }
+  #zoom-hotspots-20261201 .zoom-evidence code { color:var(--z-muted);font-size:.9em; }
+  #zoom-hotspots-20261201 .zoom-switch { display:flex;flex-wrap:wrap;gap:6px;margin:10px 0; }
+  #zoom-hotspots-20261201 .zoom-choice { padding:5px 10px;min-height:35px;font-size:13px;border:1px solid var(--z-edge);border-radius:8px;background:var(--z-card);color:var(--z-text); }
+  #zoom-hotspots-20261201 .zoom-picture { display:block;background:var(--z-bg);border-radius:8px;overflow:hidden; }
+  #zoom-hotspots-20261201 .zoom-picture img,#zoom-hotspots-20261201 .zoom-picture canvas { display:block;width:100%;height:auto; }
+  #zoom-hotspots-20261201 .zoom-picture a { display:block; }
+  #zoom-hotspots-20261201 .zoom-meta { display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px; }
+  #zoom-hotspots-20261201 figcaption,#zoom-hotspots-20261201 .zoom-note { color:var(--z-muted);font-size:12px;margin-top:8px; }
+  #zoom-hotspots-20261201 .zoom-error { padding:12px;color:var(--z-muted); }
+  @media (max-width:600px) {
+    #zoom-hotspots-20261201 .zoom-map { display:block;padding:13px; }
+    #zoom-hotspots-20261201 .zoom-root { width:max-content;padding:6px 13px;margin-bottom:6px; }
+    #zoom-hotspots-20261201 .zoom-lines { display:none; }
+    #zoom-hotspots-20261201 .zoom-branches { position:relative;gap:5px;padding:4px 0 0 13px;margin-left:13px;border-left:1px solid var(--z-line); }
+    #zoom-hotspots-20261201 .zoom-branches li { position:relative; }
+    #zoom-hotspots-20261201 .zoom-branches li::before { content:"";position:absolute;top:50%;left:-13px;width:13px;border-top:1px solid var(--z-line); }
+    #zoom-hotspots-20261201 .zoom-node { min-height:43px;padding:5px 8px; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('zoom-hotspots-20261201');
+    const map = root.querySelector('.zoom-map');
+    const origin = root.querySelector('.zoom-root');
+    const evidence = root.querySelector('.zoom-evidence');
+    const nodes = [...root.querySelectorAll('[data-hotspot]')];
+    const links = new Map([...root.querySelectorAll('[data-link]')].map(path => [path.dataset.link, path]));
+    const panels = new Map([...root.querySelectorAll('template[data-panel]')].map(panel => [panel.dataset.panel, panel]));
+    const frames = new Map([...root.querySelectorAll('template[data-frame-bytes]')].map(item => [item.dataset.frameBytes, item]));
+    const pending = new WeakSet();
+    const decode = new Map();
+    let selected = 'mesh';
+    let shader = 'render';
+
+    function drawLinks() {
+      const base = map.querySelector('.zoom-lines').getBoundingClientRect();
+      const start = origin.getBoundingClientRect();
+      for (const node of nodes) {
+        const end = node.getBoundingClientRect();
+        const left = end.right <= start.left;
+        const x0 = (left ? start.left : start.right) - base.left;
+        const x1 = (left ? end.right : end.left) - base.left;
+        const y0 = start.top + start.height / 2 - base.top;
+        const y1 = end.top + end.height / 2 - base.top;
+        const mid = (x0 + x1) / 2;
+        links.get(node.dataset.hotspot).setAttribute('d', `M${x0} ${y0} C${mid} ${y0},${mid} ${y1},${x1} ${y1}`);
+      }
+    }
+
+    function drawFrame(canvas) {
+      const name = canvas.dataset.frame;
+      if (pending.has(canvas) || canvas.closest('[hidden]')) return;
+      pending.add(canvas);
+      if (!decode.has(name)) {
+        decode.set(name, Promise.resolve().then(() => {
+          const chunks = frames.get(name).content.querySelectorAll('span');
+          const bytes = Uint8Array.from(atob([...chunks].map(chunk => chunk.textContent).join('')), c => c.charCodeAt(0));
+          return createImageBitmap(new Blob([bytes], {type:'image/webp'}));
+        }));
+      }
+      decode.get(name).then(image => {
+        if (!canvas.isConnected) return;
+        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+        canvas.dataset.ready = 'true';
+      }).catch(() => {
+        if (!canvas.isConnected) return;
+        const error = document.createElement('p');
+        error.className = 'zoom-error';
+        error.textContent = '当前窗口无法显示这张 Timeline，请打开报告页查看原图。';
+        canvas.replaceWith(error);
+      });
+    }
+
+    function renderDetail() {
+      for (const choice of evidence.querySelectorAll('[data-detail]')) choice.setAttribute('aria-pressed', String(choice.dataset.detail === shader));
+      for (const sample of evidence.querySelectorAll('[data-sample]')) sample.hidden = sample.dataset.sample !== shader;
+      for (const canvas of evidence.querySelectorAll('canvas[data-frame]')) drawFrame(canvas);
+    }
+
+    function render() {
+      for (const node of nodes) {
+        const active = node.dataset.hotspot === selected;
+        node.setAttribute('aria-pressed', String(active));
+        links.get(node.dataset.hotspot).toggleAttribute('data-selected', active);
+      }
+      evidence.replaceChildren(panels.get(selected).content.cloneNode(true));
+      renderDetail();
+    }
+
+    function restore(state) {
+      if (panels.has(state?.hotspot)) selected = state.hotspot;
+      shader = state?.shader === 'weather' ? 'weather' : 'render';
+    }
+
+    root.addEventListener('click', event => {
+      const choice = event.target.closest('[data-hotspot], [data-detail]');
+      if (!choice) return;
+      if (choice.dataset.hotspot) {
+        selected = choice.dataset.hotspot;
+        render();
+      } else {
+        shader = choice.dataset.detail;
+        renderDetail();
+      }
+      window.openai?.setWidgetState?.({modelContent:{hotspot:selected,shader}})?.catch(() => {});
+    });
+    if (frames.size) {
+      restore(window.openai?.widgetState?.modelContent);
+      window.addEventListener('openai:set_globals', event => {
+        restore(event.detail?.globals?.widgetState?.modelContent);
+        render();
+      });
+    }
+    render();
+    drawLinks();
+    const resize = new ResizeObserver(drawLinks);
+    resize.observe(map);
+    for (const node of [origin,...nodes]) resize.observe(node);
+  })();
+</script>
+</body></html>
