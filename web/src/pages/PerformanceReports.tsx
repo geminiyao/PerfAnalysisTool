@@ -10,6 +10,7 @@ interface PublishedReport {
   title: string;
   collectedAt: string;
   timeLabel?: string;
+  publishedAt?: string;
   updatedAt?: string;
   model: string;
   version: string;
@@ -19,8 +20,14 @@ interface PublishedReport {
   sources: string[];
 }
 
+function reportListDate(report: PublishedReport) {
+  return report.publishedAt ?? report.collectedAt;
+}
+
 function ReportTile({ report }: { report: PublishedReport }) {
   const { title, collectedAt, model, version, quality, sources, summary, href, updatedAt } = report;
+  const stampDate = reportListDate(report);
+  const stampLabel = report.publishedAt ? '报告发布' : report.timeLabel;
   const details = <div className="report-card-details">
     <p>{summary}</p>
     <dl>
@@ -36,8 +43,8 @@ function ReportTile({ report }: { report: PublishedReport }) {
   return <article className="report-tile" aria-label={title}>
     <div className="report-stamp">
       <ClockCircleOutlined aria-hidden />
-      <time dateTime={reportDay(collectedAt) || undefined}>{collectedAt}</time>
-      {report.timeLabel && <small>{report.timeLabel}</small>}
+      <time dateTime={reportDay(stampDate) || undefined}>{stampDate}</time>
+      {stampLabel && <small>{stampLabel}</small>}
     </div>
     <h3 title={title}>{title}</h3>
     <p className="report-summary">{summary}</p>
@@ -89,7 +96,7 @@ export default function PerformanceReports({ savedReports: SavedReports }: { sav
   },[attempt]);
   const match = (v:string) => v.toLowerCase().includes(query.trim().toLowerCase());
   const bounds = periodBounds(period, reportDay(Date.now()));
-  const published = monthlyReports(catalog.filter(r => match([r.title,r.model,r.version,...r.sources].join(' '))), r => r.collectedAt, bounds);
+  const published = monthlyReports(catalog.filter(r => match([r.title,r.model,r.version,...r.sources].join(' '))), reportListDate, bounds);
   return <div className="report-directory"><div className="page-heading"><h1>性能报告</h1><Input aria-label="搜索报告" prefix={<SearchOutlined />} placeholder="搜索报告、版本或数据源" allowClear value={query} onChange={e=>setQuery(e.target.value)} style={{maxWidth:300}} /></div>
     <Space wrap>
       <Radio.Group aria-label="报告日期" value={period} onChange={e => selectPeriod(e.target.value)}
