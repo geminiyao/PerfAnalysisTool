@@ -26,6 +26,16 @@ namespace AOE.Editor.Performance
         private const int PdataVersion = 7;
         private const int CountersSchemaVersion = 1;
 
+        internal static void ConfigureFrameHistory()
+        {
+            // Unity 2019 默认只加载最后 300 帧；此设置仅作用于独立转换进程。
+            var method = typeof(ProfilerDriver).GetMethod("SetMaxFrameHistoryLength",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            if (method == null) throw new MissingMethodException("ProfilerDriver.SetMaxFrameHistoryLength");
+            method.Invoke(null, new object[] { 2000 });
+            Log("[Batchmode] Profile load history set to 2000 frames");
+        }
+
         // --- schema 字段名 (与 ts 端 COUNTER_FIELDS 顺序一致) ---
         private static readonly string[] SchemaFieldNames = new[]
         {

@@ -1,0 +1,9 @@
+.work/
+case-notes/
+inputs.json
+timeline/
+marker-index/
+evidence/
+*.zip
+*.html
+!report.template.html

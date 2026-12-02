@@ -97,7 +97,7 @@ export default function PerformanceReports({ savedReports: SavedReports }: { sav
   const match = (v:string) => v.toLowerCase().includes(query.trim().toLowerCase());
   const bounds = periodBounds(period, reportDay(Date.now()));
   const published = monthlyReports(catalog.filter(r => match([r.title,r.model,r.version,...r.sources].join(' '))), reportListDate, bounds);
-  return <div className="report-directory"><div className="page-heading"><h1>性能报告</h1><Input aria-label="搜索报告" prefix={<SearchOutlined />} placeholder="搜索报告、版本或数据源" allowClear value={query} onChange={e=>setQuery(e.target.value)} style={{maxWidth:300}} /></div>
+  return <div className="report-directory"><div className="page-heading"><h1>性能分析报告</h1><Input aria-label="搜索报告" prefix={<SearchOutlined />} placeholder="搜索报告、版本或数据源" allowClear value={query} onChange={e=>setQuery(e.target.value)} style={{maxWidth:300}} /></div>
     <Space wrap>
       <Radio.Group aria-label="报告日期" value={period} onChange={e => selectPeriod(e.target.value)}
         optionType="button" buttonStyle="solid" options={[...periods]} />

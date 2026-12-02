@@ -1,10 +1,11 @@
 import React from 'react';
-import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Layout } from 'antd';
 import AppSider from './components/AppSider';
 import WorkspaceNav from './components/WorkspaceNav';
 import LegacyRedirect from './components/LegacyRedirect';
 import TrendOverview from './pages/TrendOverview';
+import { CaptureDiff, CaptureLibrary } from './pages/CaptureReports';
 import Upload from './pages/Upload';
 import Collect from './pages/Collect';
 import Trends from './pages/Trends';
@@ -26,6 +27,11 @@ import SavedHotspotList from './pages/SavedHotspotList';
 
 const { Content } = Layout;
 
+function OverviewRoute() {
+  const [params] = useSearchParams();
+  return params.has('pick') ? <LegacyRedirect to="/capture-reports" /> : <TrendOverview />;
+}
+
 function ReportViewerRoute() {
   const { sampleKey = 'unity-single' } = useParams();
   return <ReportViewer sampleKey={sampleKey} />;
@@ -39,7 +45,9 @@ const App: React.FC = () => {
         <Content className="work-content">
           <WorkspaceNav />
           <Routes>
-            <Route path="/" element={<TrendOverview />} />
+            <Route path="/" element={<OverviewRoute />} />
+            <Route path="/capture-reports" element={<CaptureLibrary />} />
+            <Route path="/capture-reports/diff" element={<CaptureDiff />} />
             <Route path="/upload" element={<Upload />} />
             <Route path="/collect" element={<Collect />} />
             <Route path="/runs" element={<Runs />} />

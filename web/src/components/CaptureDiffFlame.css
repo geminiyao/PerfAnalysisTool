@@ -1,0 +1,74 @@
+.cdf {
+  border: 1px solid #293142; border-radius: 10px; overflow: hidden;
+  background: #12161e; color: #e3e9f0;
+  font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+.cdf-tools, .cdf-navigation, .cdf-legend { display: flex; align-items: center; gap: 12px; }
+.cdf-tools { flex-wrap: wrap; background: #191f2a; padding: 10px 14px; border-bottom: 1px solid #2b3443; }
+.cdf-tools label, .cdf-navigation, .cdf-legend, .cdf-empty { font-size: 12px; }
+.cdf-tools label { display: flex; align-items: center; gap: 8px; }
+.cdf-tools select, .cdf-tools input, .cdf-reset {
+  font: inherit; font-size: 13px; color: #e3e9f0; background: #202736; border: 1px solid #435066;
+  padding: 5px 8px; border-radius: 5px; color-scheme: dark;
+}
+.cdf-tools input { width: 172px; max-width: 100%; }
+.cdf-tools input::placeholder { color: #b8c3d4; }
+.cdf-legend { gap: 8px; margin-left: auto; }
+.cdf-legend i { width: 74px; height: 9px; border-radius: 3px; background: linear-gradient(90deg,#1f77b4,#ededed,#d62728); }
+.cdf-legend span:first-child, .cdf-down { color: #86c7ff; }
+.cdf-legend span:last-child, .cdf-up { color: #ffa4a6; }
+.cdf-navigation { justify-content: space-between; padding: 7px 14px; color: #99abc0; gap: 6px; }
+.cdf-navigation nav { min-width: 0; max-height: 62px; overflow: auto; overflow-wrap: anywhere; }
+.cdf-navigation nav button { font: inherit; color: #9bd1ff; background: none; border: 0; padding: 2px; cursor: pointer; }
+.cdf-navigation nav button:disabled { color: #d2dce7; cursor: default; }
+.cdf-value-key { flex: none; margin-left: auto; color: #c1ccda; }
+.cdf-scale { min-width: 4ch; text-align: right; color: #d5deeb; font-variant-numeric: tabular-nums; }
+.cdf-reset { flex: none; cursor: pointer; }
+.cdf-reset:disabled { opacity: .45; cursor: default; }
+.cdf-viewport { max-height: 460px; overflow: auto; overflow-anchor: none; scrollbar-gutter: stable; padding: 0 9px 8px; scrollbar-color: #596271 #1b2029; }
+.cdf-canvas { position: relative; min-width: 0; cursor: grab; user-select: none; }
+.cdf-canvas.grabbing { cursor: grabbing; }
+.cdf-frame {
+  box-sizing: border-box; display: flex; align-items: center; position: absolute; height: 20px; padding: 0;
+  border: 0; border-right: 1px solid #202532; border-radius: 2px; cursor: inherit;
+  font: 11px/20px "Segoe UI", "Microsoft YaHei", sans-serif; text-indent: 4px;
+  overflow: hidden; text-overflow: clip; white-space: nowrap; text-align: left;
+}
+.cdf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cdf-frame-value {
+  flex: none; margin-inline: 3px; text-indent: 0;
+  font: 11px/20px Consolas, monospace; font-variant-numeric: tabular-nums;
+}
+.cdf-frame:hover, .cdf-frame:focus-visible { z-index: 1; outline: 2px solid white; }
+.cdf-frame.dim { opacity: .3; }
+.cdf-frame.match { outline: 2px solid #ffd355; z-index: 1; }
+.cdf-empty { margin: 0; padding: 25px 14px; }
+.cdf-tip {
+  position: fixed; z-index: 1050; box-sizing: border-box; pointer-events: none;
+  padding: 10px 13px; background: #0e141e; color: #ebf0f7; border: 1px solid #455269;
+  border-radius: 7px; box-shadow: 0 6px 20px #0005; font-size: 12px; overflow-wrap: anywhere;
+}
+.cdf-tip strong, .cdf-tip-path {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.cdf-tip-path { color: #adbbcb; margin: 3px 0 5px; }
+.cdf-status { color: #ffdc94; }
+.cdf-timing { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cdf-timing caption { caption-side: top; color: #bdcadb; text-align: left; padding: 4px 0; }
+.cdf-timing th, .cdf-timing td { text-align: right; padding: 2px 0; }
+.cdf-timing tr > :first-child { text-align: left; }
+.cdf-readout {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(300px, 45%);
+  align-items: center; gap: 8px 24px; padding: 8px 14px;
+  border-top: 1px solid #344053; background: #191f2a; font-size: 12px;
+}
+.cdf-readout > div > span { color: #adbbcb; }
+.cdf-readout strong { display: block; font-size: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cdf-readout .cdf-timing { table-layout: fixed; }
+.cdf-readout .cdf-timing caption { padding: 0; }
+.cdf-readout .cdf-timing :is(th, td) { padding: 1px 0; }
+@media (max-width: 780px) {
+  .cdf-legend { margin-left: 0; }
+  .cdf-tools { gap: 8px; }
+  .cdf-readout { grid-template-columns: minmax(0,1fr); }
+}

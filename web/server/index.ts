@@ -25,6 +25,7 @@ import { runIngestRoutes } from './routes/run-ingest.js';
 import { reportPreviewRoutes } from './routes/report-preview.js';
 import { reportViewerRoutes } from './routes/report-viewer.js';
 import { collectRoutes } from './routes/collect.js';
+import { captureReportRoutes } from './routes/capture-reports.js';
 
 const config = getConfig();
 
@@ -72,6 +73,7 @@ async function start() {
     reportPreviewRoutes,
     reportViewerRoutes,
     collectRoutes,
+    captureReportRoutes,
   ];
   for (const routes of apiRouteGroups) {
     await app.register(routes, { prefix: '/api' });
