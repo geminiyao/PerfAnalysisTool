@@ -40,8 +40,9 @@ const AppSider: React.FC = () => {
       }}
     >
       <div className="workspace-sider-inner">
-        <div className="workspace-brand">
-          <span className="workspace-brand-accent">P</span><span>Perf Monitor</span>
+        <div className="workspace-brand" role="img" aria-label="CPU Perf" title="CPU Perf">
+          <img className="workspace-brand-icon" src="/cpu/cpu-perf.svg" width="32" height="32" alt="" />
+          <span>CPU Perf</span>
         </div>
         <div className="workspace-sider-caption">工作台</div>
         <Menu

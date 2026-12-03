@@ -7,6 +7,7 @@ import io
 import json
 import math
 from pathlib import Path
+import sys
 from report_page import report_page
 
 HERE = Path(__file__).resolve().parent
@@ -73,6 +74,13 @@ def capture(folder):
                   round=meta["round"], variant=meta["variant"], date=meta["date"], fps=meta["targetFps"],
                   frames=rows, startsMs=starts, jank=jank, stats=stats, timing=dict(files=sources, events=events),
                   sources={"timing": {"title": "游戏帧间隔"}}, cpuUsage={})
+    native = meta.get("cpuFrequency", {})
+    trace = meta.get("sources", {}).get("perfetto", {})
+    if native.get("status") == "ok" or (meta.get("perfettoFrequency", {}).get("status") == "ok" and trace.get("raw")):
+        sys.path.insert(0, str(HERE.parents[1] / "scripts/auto_collector"))
+        from frequency_report import render_frequency
+        record["timing"]["frequencyHtml"] = render_frequency(folder.resolve(), native if native.get("status") == "ok" else None,
+                                                              trace, meta, [e["phase"] for e in events[:-1]])
     return dict(frameTiming=True, imported=True, runs=[record], scenes=[
         dict(id=scene, name=scene_names.get(scene, scene), motion=" · ".join(info))])
 

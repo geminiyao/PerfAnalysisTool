@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU 频率与可用核心</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7fa;color:#182d43;font:15px/1.5 Inter,"Microsoft YaHei",sans-serif}
+main{max-width:1440px;margin:24px auto;padding:0 20px}
+h1{margin:0;font-size:23px}p{margin:4px 0;color:#566b80}
+section,details{background:white;border:1px solid #d8e2ec;border-radius:10px;padding:18px 22px;margin-top:14px}
+#frequency{--name-width:106px;--axis-width:126px;--cursor:0%;font-variant-numeric:tabular-nums}
+.chart-header,.keys,.key,.core,.time-control{display:flex;align-items:center}
+.chart-header{justify-content:space-between;flex-wrap:wrap;gap:6px 18px;margin-bottom:10px}
+.keys{gap:6px 20px;flex-wrap:wrap;color:#475d72;font-size:13px}
+.key{gap:6px}.key::before{content:"";width:22px;height:2px;background:linear-gradient(90deg,#138058 33%,#c25318 33% 67%,#276ac0 67%)}
+.key.hardware::before{height:0;background:none;border-top:1px dashed #8092a5}
+.limit-option{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:13px;color:#475d72}
+.limit-option input{accent-color:#925421}
+#charts{border-top:1px solid #e2e9ef}
+.row{display:grid;grid-template-columns:var(--name-width) var(--axis-width) minmax(0,1fr);align-items:center;border-bottom:1px solid #e2e9ef}
+.core-label{--dot-gap:7px;min-width:0}
+.core{gap:var(--dot-gap);font-weight:650;white-space:nowrap}
+.core small{color:#5a6c7c;font-weight:400;font-size:12px}
+.core-model{display:block;margin:2px 0 0 calc(8px + var(--dot-gap));font-size:12px;line-height:1.25;color:#536a80;overflow-wrap:anywhere}
+.core::before{content:"";width:8px;height:8px;flex:none;border-radius:2px;background:var(--series)}
+.axis,.plot{position:relative;height:var(--height,58px)}
+.axis{border-right:1px solid #dce4ec}
+.axis-tick{position:absolute;right:7px;font-size:12px;line-height:14px;white-space:nowrap;color:#576c80}
+.axis-tick[data-kind="opening"]{color:var(--series)}
+.axis-tick[data-kind="limit"]{color:#925421}
+.plot canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.plot::after{content:"";position:absolute;top:0;bottom:0;left:var(--cursor);border-left:1px solid #53637280;pointer-events:none}
+#times{display:flex;justify-content:space-between;margin:5px 0 0 calc(var(--name-width) + var(--axis-width));font-size:12px;color:#536a80;position:relative;height:18px}
+#times span{position:absolute;transform:translateX(-50%);white-space:nowrap}#times span:first-child{transform:none}#times span:last-child{transform:translateX(-100%)}
+.time-control{gap:10px;font-size:13px;color:#455e76;margin-top:12px}.time-control input{flex:1;min-width:0;accent-color:#2669a8}.time-control output{min-width:4em;text-align:right}
+summary{font-weight:600;cursor:pointer}details p,details ul{font-size:13px}ul{padding-left:20px}
+#tip{position:fixed;z-index:2;pointer-events:none;border:1px solid #c9d5e1;border-radius:6px;background:white;padding:8px 12px;box-shadow:0 3px 12px #162c4524;font-size:13px;font-variant-numeric:tabular-nums}
+#tip dl{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin:4px 0 0}#tip dd{margin:0;text-align:right}
+@media(max-width:600px){main{padding:0 8px;margin:12px auto}section,details{padding:12px 8px}#frequency{--name-width:83px;--axis-width:112px}.core-label{--dot-gap:4px}.core{font-size:13px}.core-model{font-size:11px}.keys{gap:4px 10px}.axis-tick{font-size:11px}.time-control{gap:5px}}
+</style>
+<main><h1>逐核 CPU 频率</h1><p id="scope"></p>
+<section id="frequency" aria-label="逐核频率走势">
+<div class="chart-header"><div class="keys"><span class="key">实际频率</span><span class="key hardware">硬件满频</span><span>左轴单位 MHz</span></div><label class="limit-option"><input id="show-limit" type="checkbox"><span id="limit-label">显示当前上限</span></label></div>
+<div id="charts"></div><div id="times"></div>
+<label class="time-control">查看时刻<input id="time" type="range" min="0" step="1"><output id="at" for="time"></output></label>
+</section>
+<details><summary>采样与核心状态</summary><p id="scope-detail"></p><p id="masks"></p><ul id="findings"></ul></details></main>
+<div id="tip" role="tooltip" hidden><strong id="tip-at"></strong><dl><dt>实际频率</dt><dd id="tip-current"></dd><dt>当前上限</dt><dd id="tip-cap"></dd><dt>硬件满频</dt><dd id="tip-max"></dd></dl></div>
+<script>
+'use strict';
+const data=__MEASUREMENTS__;
+const active=data.samples.filter(s=>s.phase);
+const start=data.phases[0].start, end=data.phases.at(-1).end, duration=end-start;
+const cpus=data.present??[...new Set(data.policies.flatMap(p=>p.cpus??[]))].sort((a,b)=>a-b);
+const fromTrace=data.source==='perfetto';
+const el=id=>document.getElementById(id);
+const mhz=value=>Math.round(value/1000).toLocaleString('en-US');
+const reading=value=>value>0?mhz(value)+' MHz':'缺测';
+const seconds=t=>(t-start).toFixed(2)+' s';
+const cpuText=set=>set==null?'缺测':set.join(', ');
+const online=(s,cpu)=>!s.online || s.online.includes(cpu);
+const tierColors={'小核':'#138058','中核':'#c25318','大核':'#276ac0'};
+const range=el('time'), showLimit=el('show-limit'), tip=el('tip');
+const rows=[];
+const divisions=4;
+let highest=0,hasLimit=false;
+for(const p of data.policies)highest=Math.max(highest,p.hardwareMaxKHz||0);
+for(const s of active)for(const [cur,,cap] of s.policies){
+  highest=Math.max(highest,cur||0,cap||0);
+  if(cap>0)hasLimit=true;
+}
+const ceiling=Math.max(500000,Math.ceil(highest/500000)*500000);
+showLimit.disabled=!hasLimit;
+if(!hasLimit)el('limit-label').textContent='当前上限缺测';
+el('scope').textContent=duration.toFixed(2)+' 秒 · 每 250 ms 采样 · 动作内 '+active.length+' 个采样点';
+el('scope-detail').textContent='各行共用纵轴。左轴标出起始频率和硬件满频。实际频率取系统上报值。最大采样间隔 '+Math.round(data.maxSampleGapMs)+' ms，与 Unity 时钟的对齐不确定度 ±'+data.clockUncertaintyMs.toFixed(1)+' ms。';
+for(let i=0;i<=divisions;i++){
+  const tick=document.createElement('span');
+  tick.style.left=100*i/divisions+'%';
+  tick.textContent=Number((duration*i/divisions).toFixed(2))+' s';
+  el('times').append(tick);
+}
+for(const cpu of cpus){
+  const policy=data.policies.findIndex(p=>p.cpus?.includes(cpu));
+  const core=data.cpuTopology?.cores?.[cpu];
+  const color=tierColors[core?.tier]??'#276ac0';
+  const box=document.createElement('div');box.className='row';box.style.setProperty('--series',color);
+  box.innerHTML='<div class="core-label"><div class="core">CPU '+cpu+'</div></div><div class="axis"></div><div class="plot"><canvas aria-label="CPU '+cpu+' 实际频率"></canvas></div>';
+  if(core?.model){
+    const name=box.querySelector('.core');
+    name.title=core.model+'（'+data.cpuTopology.source+' · '+core.implementer+' / '+core.part+'）';
+    if(core.tier){
+      const tier=document.createElement('small');tier.textContent=core.tier;name.append(tier);
+    }
+    const model=document.createElement('span');model.className='core-model';model.textContent=core.model;
+    name.after(model);
+  }
+  const canvas=box.querySelector('canvas'),axis=box.querySelector('.axis');
+  const row={cpu,policy,color,box,axis,canvas};
+  canvas.addEventListener('pointermove',event=>showTip(event,row));
+  canvas.addEventListener('pointerleave',hideTip);canvas.addEventListener('pointercancel',hideTip);
+  el('charts').append(box);rows.push(row);
+}
+range.max=active.length-1;range.value=0;
+function cursor(time){
+  el('charts').style.setProperty('--cursor',Math.min(100,Math.max(0,100*(time-start)/duration))+'%');
+}
+function selectTime(){
+  const s=active[Number(range.value)];
+  cursor(s.bootSeconds);
+  el('at').textContent=seconds(s.bootSeconds);
+  el('masks').textContent=fromTrace?'':'所选时刻 · 在线核心 '+cpuText(s.online)+' ｜ 游戏进程允许 '+cpuText(s.processAllowed)+' ｜ UnityMain 允许 '+cpuText(s.unityAllowed);
+}
+function hideTip(){tip.hidden=true;selectTime();}
+function sampleAt(time,tolerance){
+  let low=0,high=active.length;
+  while(low<high){
+    const mid=Math.floor((low+high)/2);
+    if(active[mid].bootSeconds<=time)low=mid+1;else high=mid;
+  }
+  const prev=active[low-1],next=active[low];
+  if(next && next.bootSeconds-time<=tolerance)return next;
+  if(prev && (time-prev.bootSeconds<=tolerance || (next && next.bootSeconds-prev.bootSeconds<=0.5)))return prev;
+  return null;
+}
+function showTip(event,{cpu,policy,canvas}){
+  const rect=canvas.getBoundingClientRect(),span=Math.max(1,rect.width-1);
+  const x=Math.max(0,Math.min(span,event.clientX-rect.left)),time=start+x/span*duration;
+  const s=sampleAt(time,Math.min(0.01,duration/span));
+  const values=s?.policies[policy],offline=s && !online(s,cpu);
+  cursor(time);
+  const model=data.cpuTopology?.cores?.[cpu]?.model;
+  el('tip-at').textContent='CPU '+cpu+(model?' · '+model:'')+' · '+(s?seconds(s.bootSeconds):seconds(time)+' · 无采样');
+  el('tip-current').textContent=offline?'离线':reading(values?.[0]);
+  el('tip-cap').textContent=offline?'离线':reading(values?.[2]);
+  el('tip-max').textContent=reading(data.policies[policy]?.hardwareMaxKHz);
+  tip.hidden=false;
+  const left=event.clientX+14+tip.offsetWidth<=innerWidth?event.clientX+14:event.clientX-tip.offsetWidth-14;
+  const top=event.clientY+14+tip.offsetHeight<=innerHeight?event.clientY+14:event.clientY-tip.offsetHeight-14;
+  tip.style.left=Math.max(2,left)+'px';tip.style.top=Math.max(2,top)+'px';
+}
+function drawAxis(row,y,height,levels){
+  row.axis.replaceChildren();
+  const ticks=[...levels].sort((a,b)=>b[0]-a[0]);
+  let bottom=height;
+  for(let i=ticks.length-1;i>=0;i--){
+    const [value,{label,kind,title}]=ticks[i];
+    const tick=document.createElement('span');
+    tick.className='axis-tick';tick.dataset.kind=kind;tick.textContent=label+mhz(value);tick.title=title+' · '+mhz(value)+' MHz';
+    const top=Math.max(i*15,Math.min(height-14,y(value)-7,bottom-14));
+    tick.style.top=top+'px';row.axis.append(tick);bottom=top-1;
+  }
+}
+function drawRow(row){
+  const {cpu,policy,canvas}=row;
+  const hardware=data.policies[policy]?.hardwareMaxKHz;
+  const levels=new Map();
+  function mark(value,label,kind,title){
+    if(!(value>0))return;
+    const existing=levels.get(value);
+    if(existing){
+      existing.title+=' / '+title;
+      if(kind==='limit')existing.label='满频='+label;
+    }else levels.set(value,{label,kind,title});
+  }
+  mark(hardware,'满频 ','hardware','硬件满频');
+  if(showLimit.checked){
+    let low=Infinity,high=0;
+    for(const s of active){
+      const cap=s.policies[policy]?.[2];
+      if(online(s,cpu) && cap>0){low=Math.min(low,cap);high=Math.max(high,cap);}
+    }
+    if(high){
+      const varying=low!==high;
+      mark(high,varying?'最高上限 ':'上限 ','limit',varying?'采集期间最高上限':'采集期间固定上限');
+      if(varying)mark(low,'最低上限 ','limit','采集期间最低上限');
+    }
+  }
+  if(online(active[0],cpu))mark(active[0].policies[policy]?.[0],'','opening','起始实际频率');
+  levels.set(0,{label:'',kind:'zero',title:'零刻度'});
+  const height=showLimit.checked?84:60;
+  row.box.style.setProperty('--height',height+'px');
+  const width=Math.max(1,Math.floor(canvas.clientWidth)),dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const x=t=>(t-start)/duration*(width-1),y=f=>height-3-(height-10)*f/ceiling;
+  drawAxis(row,y,height,levels);
+  ctx.strokeStyle='#e4eaf0';ctx.lineWidth=1;ctx.beginPath();
+  for(let i=0;i<=divisions;i++){
+    const px=Math.min(width-0.5,Math.round(i*(width-1)/divisions)+0.5);
+    ctx.moveTo(px,0);ctx.lineTo(px,height);
+  }
+  ctx.stroke();
+  if(hardware>0){
+    ctx.strokeStyle='#8496a8';ctx.setLineDash([3,4]);ctx.beginPath();
+    ctx.moveTo(0,y(hardware));ctx.lineTo(width,y(hardware));ctx.stroke();ctx.setLineDash([]);
+  }
+  // Paint the operating point last so an overlapping ceiling never hides it.
+  for(const col of (showLimit.checked?[2,0]:[0])){
+    ctx.strokeStyle=ctx.fillStyle=col===0?row.color:'#a15a25';
+    ctx.lineWidth=col===0?2:3.5;ctx.setLineDash(col===0?[]:[7,5]);
+    ctx.beginPath();let prev=null;
+    for(const s of active){
+      const f=s.policies[policy]?.[col];
+      if(!(f>0) || !online(s,cpu)){prev=null;continue;}
+      if(prev && s.bootSeconds-prev.bootSeconds<=0.5){
+        ctx.lineTo(x(s.bootSeconds),y(prev.policies[policy][col]));ctx.lineTo(x(s.bootSeconds),y(f));
+      }else{
+        ctx.moveTo(x(s.bootSeconds),y(f));ctx.fillRect(x(s.bootSeconds),y(f)-1,2,2);
+      }
+      prev=s;
+    }
+    ctx.stroke();
+  }
+}
+function paint(){for(const row of rows)drawRow(row);}
+showLimit.addEventListener('change',paint);
+range.addEventListener('input',()=>{hideTip();});
+window.addEventListener('resize',()=>{hideTip();paint();});
+window.addEventListener('scroll',hideTip,{passive:true});
+window.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+const lines=[];
+if(!fromTrace){
+  for(const [i,p] of data.policies.entries()){
+    const values=active.filter(s=>!s.online || p.cpus?.some(cpu=>s.online.includes(cpu))).map(s=>s.policies[i]);
+    const known=values.filter(v=>v[2]>0);
+    const below=known.filter(v=>v[2]<p.hardwareMaxKHz).length;
+    const paired=known.filter(v=>v[1]>0),fixed=paired.filter(v=>v[1]===v[2]).length;
+    const parts=[];
+    if(known.length && p.hardwareMaxKHz>0)parts.push('当前上限低于满频 '+below+'/'+known.length+' 个采样点');
+    if(paired.length)parts.push('上下限相等 '+fixed+'/'+paired.length+' 个采样点');
+    lines.push('CPU '+cpuText(p.cpus)+'（调频组 '+p.id+'） · '+(parts.join('，')||'上限缺测')+'。');
+  }
+  for(const [key,title] of [['online','核心离线'],['unityAllowed','UnityMain 允许核心受限'],['processAllowed','游戏进程主线程允许核心受限']]){
+    const covered=active.filter(s=>s.online!==null && (key==='online'?data.present!==null:s[key]!==null)).length;
+    const count=data.observations.filter(v=>v.kind===(key==='online'?'offline':key)).length;
+    lines.push(title+' · '+(covered?count+'/'+covered+' 个可判定点':'缺测')+'。');
+  }
+}
+lines.push('空白表示离线、缺测或采样间隔超过 500 ms。判断温控限频还需要同时段的温控记录。');
+for(const text of lines){const li=document.createElement('li');li.textContent=text;el('findings').append(li);}
+selectTime();paint();
+</script></html>

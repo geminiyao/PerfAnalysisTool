@@ -1,5 +1,6 @@
 // A hosted detail can switch between library entries. Offline bundles use their embedded recordings.
 (async function mountReportArchive(){
+  if(window.captureThreadText)return;
   const hosted=D.collectionReport && /^https?:$/.test(location.protocol)
     && /\/capture-reports\/[a-f0-9]{24}\/report\.html$/.test(location.pathname);
   let items,current;

@@ -5,7 +5,7 @@ import AppSider from './components/AppSider';
 import WorkspaceNav from './components/WorkspaceNav';
 import LegacyRedirect from './components/LegacyRedirect';
 import TrendOverview from './pages/TrendOverview';
-import { CaptureDiff, CaptureLibrary } from './pages/CaptureReports';
+import { CaptureDiff, CaptureLibrary, CaptureReader, CaptureWorkspace } from './pages/CaptureReports';
 import Upload from './pages/Upload';
 import Collect from './pages/Collect';
 import Trends from './pages/Trends';
@@ -46,8 +46,11 @@ const App: React.FC = () => {
           <WorkspaceNav />
           <Routes>
             <Route path="/" element={<OverviewRoute />} />
-            <Route path="/capture-reports" element={<CaptureLibrary />} />
-            <Route path="/capture-reports/diff" element={<CaptureDiff />} />
+            <Route path="/capture-reports" element={<CaptureWorkspace />}>
+              <Route index element={<CaptureLibrary />} />
+              <Route path="diff" element={<CaptureDiff />} />
+              <Route path=":id" element={<CaptureReader />} />
+            </Route>
             <Route path="/upload" element={<Upload />} />
             <Route path="/collect" element={<Collect />} />
             <Route path="/runs" element={<Runs />} />

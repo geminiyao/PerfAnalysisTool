@@ -1,0 +1,13 @@
+/* The workspace supplies the report archive and primary navigation when embedded. */
+.reportArchive, .reportCrumb, .bar .brand { display: none !important; }
+html .reportWorkspace:has(.reportArchive) { display: block !important; max-width: none; padding: 0; margin: 0; }
+html .reportWorkspace main, html .reportWorkspace:has(.reportArchive[open]) main,
+body > main { margin: 0; width: 100%; max-width: none; padding: 20px clamp(12px, 2vw, 28px) 40px; }
+body { background: #f6f8fb; }
+body > header { position: sticky; top: 0; z-index: 8; }
+body > header .bar { min-height: 48px; gap: 12px; padding: 0 16px; justify-content: space-between; }
+#nav { padding: 4px 0; }
+#nav button { color: #536780; font-size: 15px; font-weight: 600; }
+#nav button.on { color: #1c56aa; background: #e9f1ff; }
+.pagehead h1 { font-size: clamp(22px, 2.65vw, 32px); line-height: 1.25; }
+#detail .pagehead .kicker { display: none; }

@@ -83,7 +83,7 @@ function sourceLine(r){
     return (href && !/^(javascript:|data:)/i.test(href)?`<a href="${esc(href)}" target="_blank" rel="noopener">${esc(s.title??k)}</a> <span class="note">${esc(s.alignment??'同场景对照')}</span>`:`<span class="badge">${esc(s.title??k)}</span>`)+extra;
   }).join(' ');
 }
-let captureTitle='';
+let captureTitle=window.captureThreadText ? window.frameElement?.title || '' : '';
 function detail(){
   trackedMarker=null;releaseTimeline(); resetFlame(); clearTimeout(costTimer); slowMs=null; rulerCap=null; markerLimit=20;
   const scene=sceneBy(run.scene), peers=D.runs.filter(x=>x.scene===run.scene);
@@ -144,7 +144,8 @@ async function unpack(r,t){
   if(framesCache.has(key))return framesCache.get(key);
   const promise=(async()=>{
     const all=[];
-    for(const section of el('bin-'+key).textContent.trim().split('\n')){
+    const packed=window.captureThreadText ? await window.captureThreadText(key) : el('bin-'+key).textContent;
+    for(const section of packed.trim().split('\n')){
       const binary=Uint8Array.from(atob(section),c=>c.charCodeAt(0));
       const buf=await new Response(new Blob([binary]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
       const ints=new Uint32Array(buf),floats=new Float32Array(buf);

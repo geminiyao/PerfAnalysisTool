@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import struct
+import sys
 import zipfile
 
 from PIL import Image
@@ -26,6 +27,17 @@ def companion_reports(model):
     attachments = []
     for spec in INPUTS["runs"]:
         source_map = generated[spec["id"]]["sources"]
+        if spec.get("manifest") and ("cpuFrequency" in spec["sources"] or "perfetto" in spec["sources"]):
+            sys.path.insert(0, str(HERE.parents[1] / "scripts/auto_collector"))
+            from frequency_report import frequency_evidence, frequency_source
+            payload = frequency_evidence(Path(spec["manifest"]), source_map["unity"]["rawHash"])
+            if payload:
+                raw_hash, html = payload
+                source_map["cpuFrequency"] = frequency_source(raw_hash)
+                rel = Path(source_map["cpuFrequency"]["href"])
+                (OUT / rel).parent.mkdir(exist_ok=True)
+                (OUT / rel).write_text(html, encoding="utf-8")
+                attachments.append(rel)
         for kind, source in spec["sources"].items():
             if kind not in ("simpleperf", "perfetto"):
                 continue

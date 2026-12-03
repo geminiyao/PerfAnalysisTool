@@ -10,6 +10,7 @@ import re
 import shutil
 import struct
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image
@@ -65,6 +66,27 @@ def copy_asset(src, dest):
         shutil.copyfile(src, dest)
 
 
+def update_existing_recording(report, dest, run, identity, raw_hash):
+    stored = json.loads((dest / "summary.json").read_bytes())
+    if stored["rawHash"] != raw_hash or stored.get("captureId", identity) != identity:
+        raise ValueError(f"{identity}: 同一采集 ID 对应了不同录制")
+    frequency = run["sources"].get("cpuFrequency")
+    if not frequency:
+        return
+    rel = f"evidence/cpu-frequency-{raw_hash}.html"
+    if not re.fullmatch("[a-f0-9]{64}", raw_hash) or frequency.get("href") != rel:
+        raise ValueError(f"{identity}: CPU 频率资源与 raw 不匹配")
+    src = (report.parent / rel).resolve()
+    if not src.is_relative_to(report.parent.resolve()):
+        raise ValueError("报告资源路径越界")
+    target = dest / rel
+    target.parent.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
+        stage = Path(tmp) / target.name
+        copy_asset(src, stage)
+        stage.replace(target)
+
+
 def register(report, library, selected=None):
     html = report.read_text(encoding="utf-8")
     model = json.loads(html.split('<script id="model" type="application/json">',1)[1].split("</script>",1)[0])
@@ -110,9 +132,10 @@ def register(report, library, selected=None):
                        targetFps=run["fps"], route=meta.get("route"), metrics=metrics,
                        modules={thread:{name:run["modTotals"][tid][i][0]/n for i,name in enumerate(model["modules"])}
                                 for tid,thread in enumerate(model["threads"])})
+        if captured_at := run.get("capturedAt") or meta.get("capturedAt"):
+            summary["capturedAt"] = captured_at
         if dest.exists():
-            if json.loads((dest/"summary.json").read_bytes())["rawHash"] != source_hash:
-                raise ValueError(f"{identity}: 同一采集 ID 对应了不同 raw")
+            update_existing_recording(report, dest, run, identity, source_hash)
             print("已收录",identity,key,flush=True)
             continue
         with tempfile.TemporaryDirectory(prefix=".register-",dir=library) as tmp:
@@ -143,12 +166,14 @@ def register(report, library, selected=None):
                           scenes=[dict(scene,motion=run.get("motion") or scene.get("motion",""))],imported=True,collectionReport=True)
             tags = "\n".join(f'<script type="application/octet-stream" id="bin-{rid}-{i}">{chunk}</script>' for i,chunk in enumerate(chunks))
             (stage/"report.html").write_text(report_page(single,tags),encoding="utf-8")
+            summary["importedAt"] = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
             write_json(stage/"summary.json",summary)
             try:
                 stage.rename(dest)
             except OSError:
-                if not dest.is_dir() or json.loads((dest/"summary.json").read_bytes())["rawHash"]!=source_hash:
+                if not dest.is_dir():
                     raise
+                update_existing_recording(report, dest, run, identity, source_hash)
             print("已收录",identity,key,flush=True)
 
 

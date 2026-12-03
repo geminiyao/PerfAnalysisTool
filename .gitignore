@@ -14,7 +14,9 @@ web/data/uploads/
 web/data/results/
 web/data/server.pid
 web/data/maple-compare/
-web/data/capture-reports/
+# 已入库的报告随网站发布，点号目录用于临时注册和频率图缓存。
+web/data/capture-reports/*
+!web/data/capture-reports/[0-9a-f]*/
 artifacts/prism-capture-reports-*.tar.gz
 
 # Python 编译缓存

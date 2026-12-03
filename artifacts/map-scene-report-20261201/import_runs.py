@@ -55,6 +55,10 @@ def prepare(path):
         require(type(a) is int and type(b) is int and end<a<=b<=offset+count,"阶段帧范围越界、乱序或重叠")
         end=b
     evidence={"unity":unity}
+    if "cpuFrequency" in sources:
+        source=sources["cpuFrequency"]
+        require(isinstance(source,dict),"cpuFrequency 需要采样数据")
+        evidence["cpuFrequency"]={"data":source_file(source.get("data"))}
     for kind in ("simpleperf","perfetto"):
         if kind not in sources: continue
         source=sources[kind]
@@ -66,6 +70,8 @@ def prepare(path):
     original=m["id"]
     key="run-"+hashlib.sha256(original.encode("utf-8")).hexdigest()[:20]
     run={k:m[k] for k in ("scene","variant","round","targetFps","phases")}
+    if m.get("capturedAt"):
+        run["capturedAt"] = m["capturedAt"]
     run.update(id=key, captureId=original, group=key, device=device, manifest=str(path), sources=evidence)
     return run,{"folder":str(path.parent),"build":m["build"],"date":m["date"]}
 
