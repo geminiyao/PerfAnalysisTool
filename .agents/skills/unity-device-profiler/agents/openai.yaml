@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity 真机采集与分析"
+  short_description: "按场景目标自动采集 Unity 真机性能，分析热点与尖刺，输出可追溯的静态报告。"
+  default_prompt: "使用 $unity-device-profiler，根据本次场景目标设计并自动执行真机采集，分析 Profiler 数据，输出有原始文件和帧号证据的结论及静态报告；测试后恢复运行状态。"
