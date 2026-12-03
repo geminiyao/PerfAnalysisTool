@@ -4,7 +4,7 @@ import { EditOutlined, ReloadOutlined, RightOutlined, SwapOutlined } from '@ant-
 import { Link, useSearchParams } from 'react-router-dom';
 import type { CapturePaths, CaptureReport } from '../../shared/capture-report';
 import CaptureDiffFlame from '../components/CaptureDiffFlame';
-import { MetricDifferences, StackDifferences, type Difference } from '../components/CaptureDifferences';
+import { FrameComparisonHighlights, MetricDifferences, StackDifferences, type Difference } from '../components/CaptureDifferences';
 import { mergeCaptureStacks } from '../components/capture-diff-tree';
 import './CaptureReports.css';
 
@@ -21,7 +21,7 @@ function routeLabel(r:CaptureReport){
     route.panCycles?route.panCycles+' 个往返':'',route.zoomCycles?route.zoomCycles+' 次缩放':''].filter(Boolean).join(' · ');
 }
 const labels: [string,string,string,Difference['preference']][] = [
-  ['mean','平均帧耗时','ms','lower'], ['p95','P95','ms','lower'], ['p99','P99','ms','lower'], ['fps','平均 FPS','FPS','higher'],
+  ['fps','平均帧率','FPS','higher'], ['mean','平均帧耗时','ms','lower'], ['p95','P95','ms','lower'], ['p99','P99','ms','lower'],
   ['over','超预算率','%','lower'], ['jank','Jank 率','%','lower'], ['bigJank','Big Jank 率','%','lower'], ['peak','最慢帧','ms','lower'],
   ['drawCalls','Draw Calls','次/帧','context'], ['triangles','三角形','个/帧','context'], ['gc','GC 分配','B/帧','lower'],
   ['frames','有效帧','帧','context'], ['seconds','采集时长','秒','context'],
@@ -158,8 +158,10 @@ function Comparison({a,b}:{a:CaptureReport;b:CaptureReport}){
     <div className="capture-pair">{[a,b].map((r,i)=><div className="surface" key={r.id}><img src={url(r,'cover.jpg')} alt={r.title+'现场'}/><div>
       <small>{i?'对照 B':'基线 A'} · {r.date} · 第 {r.round} 轮</small><h3>{r.title} · {r.variant}</h3><p>{r.device} · {r.build} · {r.targetFps} FPS<br/>{routeLabel(r)}</p><a href={url(r,'report.html')}>打开单份报告 ↗</a></div></div>)}</div>
     {!!differing.length&&<Alert type="warning" showIcon message={'采集条件有差异：'+differing.join('、')+'。差值同时包含这些条件的影响。'}/>}
-    <section className="surface"><h2>整段表现</h2><MetricDifferences rows={labels.map(([k,name,unit,preference])=>({
-      name,unit,preference,a:a.metrics[k]??null,b:b.metrics[k]??null,
+    <section className="surface capture-performance"><div className="frame-comparison-heading"><h2>整段表现</h2><span>对照 B 相对基线 A</span></div>
+      <FrameComparisonHighlights a={a.metrics} b={b.metrics}/>
+      <MetricDifferences rows={labels.map(([k,name,unit,preference])=>({
+      name,unit,preference,a:a.metrics[k]??null,b:b.metrics[k]??null,integer:k==='drawCalls'||k==='triangles',
     }))}/></section>
     <section className="surface"><div className="capture-heading"><h2>差分火焰图</h2>
       <label>统计线程　<Select aria-label="对比线程" value={thread} onChange={setThread} options={Object.keys({...a.modules,...b.modules}).map(value=>({value}))}/></label></div>

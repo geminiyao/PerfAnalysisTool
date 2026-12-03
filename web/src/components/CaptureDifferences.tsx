@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Table } from 'antd';
+import type { CaptureReport } from '../../shared/capture-report';
 import type { StackNode } from './capture-diff-tree';
 
 export interface Difference {
@@ -8,19 +9,67 @@ export interface Difference {
   a: number | null;
   b: number | null;
   preference: 'higher' | 'lower' | 'context';
+  integer?: boolean;
 }
 
 const number = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 3});
-const value = (n: number | null) => n == null ? '—' : number.format(n);
+const integerNumber = new Intl.NumberFormat('zh-CN', {maximumFractionDigits: 0});
+const value = (n: number | null, integer = false) => n == null ? '—' : (integer ? integerNumber : number).format(n);
 type Values = Pick<Difference,'a'|'b'>;
 const delta = (r: Values) => r.a == null || r.b == null ? null : r.b - r.a;
 const magnitude = (r: Values) => Math.abs(delta(r) ?? 0);
-function deltaText(row: Values & {unit:string}) {
+function deltaText(row: Values & {unit:string; integer?:boolean}) {
   const d = delta(row);
   if (d == null) return '—';
   const unit = row.unit === '%' ? 'pp' : row.unit;
+  if (row.integer) {
+    const amount = integerNumber.format(Math.abs(d));
+    return (amount === '0' ? '' : d < 0 ? '−' : '+') + amount + ' ' + unit;
+  }
   if (d !== 0 && Math.abs(d) < 0.0005) return d.toExponential(1) + ' ' + unit;
   return (d > 0 ? '+' : '') + number.format(d) + ' ' + unit;
+}
+
+const frameHighlights = [
+  {key:'fps', label:'平均帧率', unit:'FPS'},
+  {key:'mean', label:'平均帧耗时', unit:'ms'},
+  {key:'peak', label:'最慢帧', unit:'ms'},
+] as const;
+
+function absoluteChange(n: number, digits: number) {
+  const abs = Math.abs(n);
+  const smallest = 10 ** -digits;
+  return abs > 0 && abs < smallest ? '<' + smallest.toFixed(digits) : abs.toFixed(digits);
+}
+
+export function FrameComparisonHighlights({a, b}: {a: CaptureReport['metrics']; b: CaptureReport['metrics']}) {
+  return <div className="frame-highlights">{frameHighlights.map(({key, label, unit}) => {
+    const base = a[key] ?? null, current = b[key] ?? null;
+    const change = delta({a:base, b:current});
+    const scale = Math.max(base ?? 0, current ?? 0);
+    const improved = change != null && (key === 'fps' ? change > 0 : change < 0);
+    const tone = change == null || change === 0 ? 'neutral' : improved ? 'better' : 'worse';
+    let comparison = '缺少数据';
+    if (change != null) {
+      const direction = key === 'fps' ? (change > 0 ? '提升' : '下降') : (change < 0 ? '缩短' : '变慢');
+      comparison = change === 0 ? '持平' : direction;
+      if (change !== 0 && base != null && base > 0) comparison += ' ' + absoluteChange(change / base * 100, 1) + '%';
+    }
+    return <article key={key} className="frame-highlight" data-tone={tone} aria-label={label}>
+      <h3>{label}</h3>
+      <div className="frame-highlight-result">
+        <strong>{change == null ? '—' : (Math.abs(change) < .01 ? '' : change > 0 ? '+' : '−') + absoluteChange(change, 2)}
+          {change != null && <small>{unit}</small>}</strong>
+        <span>{comparison}</span>
+      </div>
+      <dl>{([['基线 A', base], ['对照 B', current]] as const).map(([role, n]) =>
+        <div key={role}><dt>{role}</dt><dd>
+          <i aria-hidden="true"><b style={{width:(scale > 0 && n != null ? 100 * n / scale : 0) + '%'}}/></i>
+          <span>{n == null ? '—' : n.toFixed(2) + ' ' + unit}</span>
+        </dd></div>
+      )}</dl>
+    </article>;
+  })}</div>;
 }
 
 function BalanceBar({row, scale}: {row: Difference; scale: number}) {
@@ -41,14 +90,20 @@ function BalanceBar({row, scale}: {row: Difference; scale: number}) {
 export function MetricDifferences({rows, modules = false}: {rows: Difference[]; modules?: boolean}) {
   const maxDelta = Math.max(0, ...rows.map(magnitude));
   return <div className="balance-table">
-    <p>{modules ? '同一线程内按帧均 Self 比较，工作耗时较低的一侧占优。条长按本表最大的毫秒差缩放，等待仅展示哪侧更多。'
-      : '左侧为 A，右侧为 B。帧耗时、卡顿率越低越好，FPS 越高越好。条长为两侧差值占较大值的比例，灰条只表示数值高低。'}</p>
+    <div className="balance-legend" role="group" aria-label="差异条图例">
+      <span className="balance-key" data-tone="better">B 较优</span>
+      <span className="balance-key" data-tone="worse">B 退步</span>
+      <span className="balance-key">仅比较数值 · 左为 A 较高，右为 B 较高</span>
+    </div>
+    <p>{modules ? '按所选线程的帧均 Self 耗时比较，条长以本表最大的毫秒差为准。灰条表示哪一侧等待更久。'
+      : '条长表示差值占该行较大值的比例。Draw Calls、三角形、有效帧和采集时长用灰条展示。'}</p>
     <Table<Difference> size="small" rowKey="name" dataSource={rows} pagination={false} scroll={{x:660}} columns={[
       {title:modules?'模块':'指标',dataIndex:'name',render:(name:string,r)=><><span>{name}</span>
-        {!name.endsWith(r.unit) && <small className="balance-unit"> {r.unit}</small>}</>},
-      ...(['a','b'] as const).map(key=>({title:key==='a'?'基线 A':'对照 B',align:'right' as const,render:(_:unknown,r:Difference)=>value(r[key])})),
+        {!name.endsWith(r.unit) && <small className="balance-unit" title={r.integer ? '各列按原始帧均值独立四舍五入' : undefined}> {r.unit}</small>}</>},
+      ...(['a','b'] as const).map(key=>({title:key==='a'?'基线 A':'对照 B',align:'right' as const,render:(_:unknown,r:Difference)=>
+        <span title={r.integer && r[key] != null ? value(r[key]) + ' ' + r.unit : undefined}>{value(r[key],r.integer)}</span>})),
       {title:'Δ B − A',align:'right',sorter:(x,y)=>magnitude(x)-magnitude(y),
-        defaultSortOrder:modules?'descend':undefined,render:(_,r)=>deltaText(r)},
+        defaultSortOrder:modules?'descend':undefined,render:(_,r)=><span title={r.integer ? deltaText({...r,integer:false}) : undefined}>{deltaText(r)}</span>},
       {title:<span className="balance-title">← A <span>0</span> B →</span>,width:'36%',
         render:(_,r)=><BalanceBar row={r} scale={modules?maxDelta:Math.max(Math.abs(r.a??0),Math.abs(r.b??0))}/>},
     ]}/>
