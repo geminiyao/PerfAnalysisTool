@@ -1,0 +1,466 @@
+{
+  "project": "aoeyz",
+  "id": "frame-budget-5c45a80691984b8ab271e6a14299eda0",
+  "run_label": "frame-budget-5c45a80691984b8ab271e6a14299eda0",
+  "scene": "pan-normal",
+  "variant": "frame-budget-A",
+  "round": 1,
+  "device": "24072PX77C",
+  "device_serial": "87d3f441",
+  "version": "0.0.999.1183",
+  "build": "0.0.999.1183",
+  "date": "2026-12-02",
+  "tools": [
+    "unity-profiler"
+  ],
+  "collection_ok": true,
+  "collection_errors": [],
+  "mode": "live",
+  "raw_name": "pan-normal.raw",
+  "marker_id": "frame-budget-5c45a80691984b8ab271e6a14299eda0",
+  "marker_mode": "boundary",
+  "before": {
+    "iconLayer": 1,
+    "y": 34,
+    "scene": "OutsideScene",
+    "power": true,
+    "x": 1064,
+    "version": "0.0.999.1183",
+    "focused": true,
+    "size": 35,
+    "active": true,
+    "profiler": false,
+    "binary": false,
+    "fps": 15,
+    "outside": true,
+    "log": "",
+    "loading": false,
+    "package": "com.tencent.aoeyz"
+  },
+  "route": {
+    "center": [
+      2333,
+      290
+    ],
+    "origin": [
+      2295,
+      293
+    ],
+    "destination": [
+      2366,
+      293
+    ],
+    "height": 59.9,
+    "panCycles": 3,
+    "settleSeconds": 4,
+    "input": "GestureSimulator.Drag3D"
+  },
+  "frameBudget": {
+    "targetFrameUsagePercent": 90,
+    "maxSharedBudgetMs": 3,
+    "maxBudgetGrowthPerFrameMs": 0.5,
+    "minBudgetEveryNFrames": 1,
+    "minSharedBudgetMs": 3,
+    "enabled": false
+  },
+  "restored": {
+    "iconLayer": 1,
+    "y": 34,
+    "scene": "OutsideScene",
+    "power": true,
+    "x": 1064,
+    "version": "0.0.999.1183",
+    "focused": true,
+    "size": 35,
+    "active": true,
+    "profiler": false,
+    "binary": false,
+    "fps": 15,
+    "outside": true,
+    "log": "",
+    "loading": false,
+    "package": "com.tencent.aoeyz"
+  },
+  "events": [
+    {
+      "defaultLayer": true,
+      "power": false,
+      "gridX": 2295,
+      "frame": 112016,
+      "time": 5715.935546875,
+      "phase": "round-1-out",
+      "iconLayer": 1,
+      "budgetEnabled": false,
+      "fps": 60,
+      "active": false,
+      "pendingMapTasks": 0,
+      "size": 59.900001525878906,
+      "gridY": 293
+    },
+    {
+      "defaultLayer": true,
+      "power": false,
+      "gridX": 2366,
+      "frame": 112275,
+      "time": 5722.10693359375,
+      "phase": "round-1-back",
+      "iconLayer": 1,
+      "budgetEnabled": false,
+      "fps": 60,
+      "active": false,
+      "pendingMapTasks": 0,
+      "size": 59.900001525878906,
+      "gridY": 293
+    },
+    {
+      "defaultLayer": true,
+      "power": false,
+      "gridX": 2295,
+      "frame": 112486,
+      "time": 5727.3515625,
+      "phase": "round-2-out",
+      "iconLayer": 1,
+      "budgetEnabled": false,
+      "fps": 60,
+      "active": false,
+      "pendingMapTasks": 0,
+      "size": 59.900001525878906,
+      "gridY": 293
+    },
+    {
+      "defaultLayer": true,
+      "power": false,
+      "gridX": 2366,
+      "frame": 112701,
+      "time": 5732.79150390625,
+      "phase": "round-2-back",
+      "iconLayer": 1,
+      "budgetEnabled": false,
+      "fps": 60,
+      "active": false,
+      "pendingMapTasks": 0,
+      "size": 59.900001525878906,
+      "gridY": 293
+    },
+    {
+      "defaultLayer": true,
+      "power": false,
+      "gridX": 2295,
+      "frame": 112901,
+      "time": 5737.9033203125,
+      "phase": "round-3-out",
+      "iconLayer": 1,
+      "budgetEnabled": false,
+      "fps": 60,
+      "active": false,
+      "pendingMapTasks": 0,
+      "size": 59.900001525878906,
+      "gridY": 293
+    },
+    {
+      "defaultLayer": true,
+      "power": false,
+      "gridX": 2366,
+      "frame": 113152,
+      "time": 5743.953125,
+      "phase": "round-3-back",
+      "iconLayer": 1,
+      "budgetEnabled": false,
+      "fps": 60,
+      "active": false,
+      "pendingMapTasks": 0,
+      "size": 59.900001525878906,
+      "gridY": 293
+    },
+    {
+      "defaultLayer": true,
+      "power": false,
+      "gridX": 2295,
+      "frame": 113362,
+      "time": 5749.26513671875,
+      "phase": "settle",
+      "iconLayer": 1,
+      "budgetEnabled": false,
+      "fps": 60,
+      "active": false,
+      "pendingMapTasks": 0,
+      "size": 59.900001525878906,
+      "gridY": 293
+    },
+    {
+      "defaultLayer": true,
+      "power": false,
+      "gridX": 2295,
+      "frame": 113601,
+      "time": 5753.26953125,
+      "phase": "end",
+      "iconLayer": 1,
+      "budgetEnabled": false,
+      "fps": 60,
+      "active": false,
+      "pendingMapTasks": 0,
+      "size": 59.900001525878906,
+      "gridY": 293
+    }
+  ],
+  "touchLegs": [
+    {
+      "strokes": 8,
+      "x": 2366,
+      "y": 293,
+      "hiddenWhilePressed": 391,
+      "frames": 406,
+      "pressed": 398,
+      "phase": "warmup-out"
+    },
+    {
+      "strokes": 8,
+      "x": 2295,
+      "y": 293,
+      "hiddenWhilePressed": 192,
+      "frames": 203,
+      "pressed": 195,
+      "phase": "warmup-back"
+    },
+    {
+      "strokes": 8,
+      "x": 2366,
+      "y": 293,
+      "hiddenWhilePressed": 173,
+      "frames": 187,
+      "pressed": 179,
+      "phase": "round-1-out"
+    },
+    {
+      "strokes": 7,
+      "x": 2295,
+      "y": 293,
+      "hiddenWhilePressed": 143,
+      "frames": 154,
+      "pressed": 147,
+      "phase": "round-1-back"
+    },
+    {
+      "strokes": 8,
+      "x": 2366,
+      "y": 293,
+      "hiddenWhilePressed": 180,
+      "frames": 190,
+      "pressed": 182,
+      "phase": "round-2-out"
+    },
+    {
+      "strokes": 7,
+      "x": 2295,
+      "y": 293,
+      "hiddenWhilePressed": 135,
+      "frames": 146,
+      "pressed": 139,
+      "phase": "round-2-back"
+    },
+    {
+      "strokes": 8,
+      "x": 2366,
+      "y": 293,
+      "hiddenWhilePressed": 162,
+      "frames": 177,
+      "pressed": 169,
+      "phase": "round-3-out"
+    },
+    {
+      "strokes": 7,
+      "x": 2295,
+      "y": 293,
+      "hiddenWhilePressed": 149,
+      "frames": 156,
+      "pressed": 149,
+      "phase": "round-3-back"
+    }
+  ],
+  "nameplatesRestoredAfterSettle": true,
+  "dragScreenshot": "map-drag.png",
+  "screenshotFrames": {
+    "dragPhotoFrame": 110978,
+    "stillPhotoFrame": 111893,
+    "rawStartFrame": 112014
+  },
+  "budgetBefore": {
+    "targetFrameUsagePercent": 90,
+    "enabled": false,
+    "minSharedBudgetMs": 3,
+    "minBudgetEveryNFrames": 3,
+    "maxBudgetGrowthPerFrameMs": 0.5,
+    "maxSharedBudgetMs": 10
+  },
+  "budgetRestored": {
+    "targetFrameUsagePercent": 90,
+    "enabled": false,
+    "minSharedBudgetMs": 3,
+    "minBudgetEveryNFrames": 3,
+    "maxBudgetGrowthPerFrameMs": 0.5,
+    "maxSharedBudgetMs": 10
+  },
+  "budgetChecks": 1585,
+  "uiGuard": {
+    "checks": 2906,
+    "name": "PopupBox_MsgBox",
+    "measuredIntervals": 1585
+  },
+  "mapScreenshot": "map-before.png",
+  "centerSample": {
+    "defaultLayer": true,
+    "power": false,
+    "gridX": 2333,
+    "frame": 110768,
+    "time": 5691.3896484375,
+    "phase": "center",
+    "iconLayer": 1,
+    "active": false,
+    "fps": 60,
+    "size": 59.900001525878906,
+    "gridY": 290
+  },
+  "renderCounters": {
+    "source": "UnityEngine.FrameTimingManager",
+    "deviceFrameColumn": "startDeviceFrame",
+    "status": {
+      "drawCalls": "observed",
+      "batches": "observed",
+      "setPassCalls": "observed",
+      "triangles": "observed",
+      "vertices": "observed"
+    }
+  },
+  "gc": {
+    "gcCollections": 1,
+    "managedHeapUsedBytes": {
+      "min": 768811008,
+      "max": 796360704
+    }
+  },
+  "targetFps": 60,
+  "phaseStats": {
+    "round-1-out": {
+      "n": 259,
+      "totalMs": 6171.511992454529,
+      "meanMs": 23.828231631098568,
+      "p50": 21.426000595092773,
+      "p95": 37.66600036621094,
+      "p99": 41.71699905395508,
+      "maxMs": 43.430999755859375,
+      "sdMs": 7.612746278052293,
+      "iqrMs": 13.41200065612793,
+      "maxFrame": 130,
+      "overBudgetFrames": 204
+    },
+    "round-1-back": {
+      "n": 211,
+      "totalMs": 5244.3480043411255,
+      "meanMs": 24.85472987839396,
+      "p50": 21.261999130249023,
+      "p95": 38.79999923706055,
+      "p99": 42.224998474121094,
+      "maxMs": 43.65399932861328,
+      "sdMs": 8.173282047638514,
+      "iqrMs": 14.612998962402344,
+      "maxFrame": 357,
+      "overBudgetFrames": 186
+    },
+    "round-2-out": {
+      "n": 215,
+      "totalMs": 5439.676001548767,
+      "meanMs": 25.30081861185473,
+      "p50": 23.48200035095215,
+      "p95": 36.29899978637695,
+      "p99": 40.632999420166016,
+      "maxMs": 83.71800231933594,
+      "sdMs": 7.997215611547052,
+      "iqrMs": 11.670999526977539,
+      "maxFrame": 553,
+      "overBudgetFrames": 193
+    },
+    "round-2-back": {
+      "n": 200,
+      "totalMs": 5112.2469692230225,
+      "meanMs": 25.561234846115113,
+      "p50": 23.645999908447266,
+      "p95": 38.349998474121094,
+      "p99": 42.23099899291992,
+      "maxMs": 45.2859992980957,
+      "sdMs": 8.004199541115453,
+      "iqrMs": 14.528999328613281,
+      "maxFrame": 806,
+      "overBudgetFrames": 179
+    },
+    "round-3-out": {
+      "n": 251,
+      "totalMs": 6049.097985267639,
+      "meanMs": 24.099991973177847,
+      "p50": 20.865999221801758,
+      "p95": 38.16400146484375,
+      "p99": 40.84700012207031,
+      "maxMs": 41.340999603271484,
+      "sdMs": 7.99700651443207,
+      "iqrMs": 13.945999145507812,
+      "maxFrame": 981,
+      "overBudgetFrames": 199
+    },
+    "round-3-back": {
+      "n": 210,
+      "totalMs": 5312.671998977661,
+      "meanMs": 25.298438090369814,
+      "p50": 22.934999465942383,
+      "p95": 39.724998474121094,
+      "p99": 42.316001892089844,
+      "maxMs": 43.875999450683594,
+      "sdMs": 7.556926678035432,
+      "iqrMs": 12.405000686645508,
+      "maxFrame": 1214,
+      "overBudgetFrames": 192
+    },
+    "settle": {
+      "n": 239,
+      "totalMs": 4004.0710010528564,
+      "meanMs": 16.753435150848773,
+      "p50": 16.663999557495117,
+      "p95": 19.106000900268555,
+      "p99": 21.832000732421875,
+      "maxMs": 32.904998779296875,
+      "sdMs": 1.6219013007998362,
+      "iqrMs": 0.8349990844726562,
+      "maxFrame": 1578,
+      "overBudgetFrames": 119
+    }
+  },
+  "actionNames": [
+    "round-1-out",
+    "round-1-back",
+    "round-2-out",
+    "round-2-back",
+    "round-3-out",
+    "round-3-back",
+    "settle"
+  ],
+  "frame_count": 1589,
+  "device_raw": "/storage/emulated/0/Android/data/com.tencent.aoeyz/files/map_perf/frame-budget-5c45a80691984b8ab271e6a14299eda0.raw",
+  "capture_verified": true,
+  "expected_sha256": {
+    "pan-normal.raw": "9f8cccb1c72370139e940f2aa5365f8511553e8a9dfae3180537c8c3ea7c31d8"
+  },
+  "frameIndexOffset": 0,
+  "deviceMinusDisplay": 112013,
+  "sha256": {
+    "pan-normal.raw": "9f8cccb1c72370139e940f2aa5365f8511553e8a9dfae3180537c8c3ea7c31d8",
+    "pan-normal.pdata": "ec3442a44874da43d11313069b1f31cfe6bbebe649a1ac585abaadbe48757923",
+    "pan-normal.counters.json": "0c7453d62e5fdcbce820357fe9e0d2e934147325bd2379f9b0ade514c232aa7e",
+    "runtime-aligned.counters.json": "15a38e4271f1686bf84df79a2cc44b5fabcb2a711282685a8d4ce7e9ea15f442"
+  },
+  "file_paths": {
+    "raw": [
+      "pan-normal.raw"
+    ],
+    "pdata": [
+      "pan-normal.pdata"
+    ]
+  }
+}
