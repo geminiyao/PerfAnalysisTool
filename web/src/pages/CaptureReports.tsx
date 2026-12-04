@@ -14,17 +14,29 @@ const url = (r: CaptureReport, file: string) => api+'/'+r.id+'/'+file;
 const num = (v: number | null | undefined, digits=2) => v == null ? '—' : v.toLocaleString('zh-CN',{maximumFractionDigits:digits});
 const diffUrl = (a: string,b: string) => '/capture-reports/diff?base='+a+'&current='+b;
 const libraryPath = '/capture-reports';
-const captureClock = new Intl.DateTimeFormat('zh-CN', {
+const captureDateFormat = {
   timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit',
-  hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23',
-});
+  hour:'2-digit', minute:'2-digit', hourCycle:'h23',
+} as const;
+const captureClock = new Intl.DateTimeFormat('zh-CN', {...captureDateFormat, second:'2-digit'});
+const captureMinute = new Intl.DateTimeFormat('zh-CN', captureDateFormat);
+
 function CaptureTime({report}: {report: CaptureReport}) {
-  const timestamp = Date.parse(report.capturedAt ?? '');
-  const hasTime = Number.isFinite(timestamp);
-  return <time className="capture-time" dateTime={hasTime ? report.capturedAt : report.date}
-    title={hasTime ? '采集开始时间（北京时间）' : '此次采集仅记录了日期'}>
-    采集时间 {hasTime ? captureClock.format(timestamp).replaceAll('/','-') : report.date}
-  </time>;
+  const started = Date.parse(report.capturedAt ?? '');
+  const screenshot = Date.parse(report.preCaptureScreenshotAt ?? '');
+  let label = report.date;
+  let dateTime = report.date;
+  let title = '此次采集仅记录了日期';
+  if (report.capturedAt && Number.isFinite(started)) {
+    label = captureClock.format(started).replaceAll('/','-');
+    dateTime = report.capturedAt;
+    title = '采集开始时间（北京时间）';
+  } else if (report.preCaptureScreenshotAt && Number.isFinite(screenshot)) {
+    label = '约 ' + captureMinute.format(screenshot).replaceAll('/','-');
+    dateTime = report.preCaptureScreenshotAt;
+    title = '根据本次录制开始前的现场截图估算（北京时间，按分钟显示）';
+  }
+  return <time className="capture-time" dateTime={dateTime} title={title}>采集时间 {label}</time>;
 }
 const withPicks = (path: string, ids: string[]) => ids.length ? path+'?pick='+ids.join(',') : path;
 function routeLabel(r:CaptureReport){

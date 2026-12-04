@@ -11,6 +11,7 @@ export interface CaptureReport {
   build: string;
   date: string;
   capturedAt?: string;
+  preCaptureScreenshotAt?: string;
   importedAt?: string;
   importedAtEstimated?: boolean;
   targetFps: number;
